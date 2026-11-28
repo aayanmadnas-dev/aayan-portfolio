@@ -1,158 +1,237 @@
 // src/components/Navbar.tsx
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+// Fixed navigation bar with scroll-blur, smooth anchor navigation,
+// active link tracking and mobile slide-down menu.
+
+import { useState, useEffect, useCallback } from 'react';
 import { Menu, X } from 'lucide-react';
-import { profile } from '@/data/profile';
+import { navLinks, personal } from '../data/profile';
 
-const navItems = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Journey', href: '#journey' },
-  { label: 'Education', href: '#education' },
-  { label: 'Contact', href: '#contact' },
-];
+export function Navbar() {
+  const [scrolled,       setScrolled]       = useState(false);
+  const [mobileOpen,     setMobileOpen]     = useState(false);
+  const [activeSection,  setActiveSection]  = useState('home');
 
-export const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+  // ── Scroll detection ───────────────────────────────────
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile menu on resize to desktop
+  // ── Active section detection via IntersectionObserver ──
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setMobileMenuOpen(false);
+    const sectionIds = navLinks.map((l) => l.href.replace('#', ''));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-50% 0px -45% 0px', threshold: 0 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  // ── Close mobile menu on resize to desktop ─────────────
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // ── Prevent body scroll when mobile menu open ──────────
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileOpen]);
+
+  // ── Smooth scroll to anchor ────────────────────────────
+  const handleNavClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      e.preventDefault();
+      setMobileOpen(false);
+      const id = href.replace('#', '');
+      const el = document.getElementById(id);
+      if (el) {
+        const offset = 72; // nav height
+        const top = el.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
       }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+    },
+    []
+  );
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-[#0a0a0a]/85 backdrop-blur-md border-b border-white/10 py-3.5 shadow-lg'
-          : 'bg-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between">
-        {/* Brand / Logo */}
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="group flex items-center gap-2.5 text-white font-bold text-xl tracking-tight"
-        >
-          <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center group-hover:border-orange-500/50 transition-colors">
-            <span className="font-sans font-black text-lg text-white">
-              A<span className="text-orange-500">M</span>
-            </span>
-          </div>
-          <span className="hidden sm:inline-block font-sans text-sm tracking-wide font-medium text-gray-300 group-hover:text-white transition-colors">
-            {profile.personal.name}
-          </span>
-        </a>
-
-        {/* Desktop Nav Items */}
-        <nav className="hidden md:flex items-center gap-7">
-          {navItems.map((item) => (
+    <>
+      {/* ── Desktop / tablet nav ─────────────────────────── */}
+      <header
+        className={`
+          fixed top-0 left-0 right-0 z-50
+          transition-all duration-300 ease-smooth
+          ${scrolled
+            ? 'bg-canvas/90 backdrop-blur-md shadow-nav'
+            : 'bg-transparent'}
+        `}
+        role="banner"
+      >
+        <div className="container-content">
+          <nav
+            className="flex items-center justify-between h-[72px]"
+            aria-label="Primary navigation"
+          >
+            {/* ── Brand ──────────────────────────────────── */}
             <a
-              key={item.label}
-              href={item.href}
-              onClick={(e) => handleNavClick(e, item.href)}
-              className="text-sm font-medium text-gray-300 hover:text-orange-500 transition-colors relative py-1"
+              href="#home"
+              onClick={(e) => handleNavClick(e, '#home')}
+              className="flex items-center gap-2 group focus-visible:outline-none"
+              aria-label="Aayan Madnas — back to top"
             >
-              {item.label}
+              {/* Monogram badge */}
+              <span
+                className="
+                  flex items-center justify-center w-9 h-9 rounded-lg
+                  bg-ink-900 text-white text-sm font-bold tracking-tight
+                  group-hover:bg-accent transition-base select-none
+                "
+                aria-hidden="true"
+              >
+                AM
+              </span>
+              {/* Full name — hidden on small screens */}
+              <span className="hidden sm:block text-sm font-semibold text-ink-900 group-hover:text-accent transition-base">
+                {personal.name}
+              </span>
             </a>
-          ))}
-        </nav>
 
-        {/* Availability Pill & Resume Action */}
-        <div className="hidden md:flex items-center gap-4">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-gray-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Available</span>
-          </div>
-          <a
-            href="#contact"
-            onClick={(e) => handleNavClick(e, '#contact')}
-            className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs tracking-wider uppercase transition-all shadow-accent-glow"
-          >
-            Hire Me
-          </a>
-        </div>
+            {/* ── Desktop links ──────────────────────────── */}
+            <ul className="hidden lg:flex items-center gap-5 xl:gap-7" role="list">
+              {navLinks.map(({ label, href }) => {
+                const id = href.replace('#', '');
+                const isActive = activeSection === id;
+                return (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      onClick={(e) => handleNavClick(e, href)}
+                      className={`nav-link ${isActive ? 'active' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
 
-        {/* Mobile Hamburger Toggle */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle navigation menu"
-          className="md:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:text-white"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+            {/* ── CTA + Mobile toggle ────────────────────── */}
+            <div className="flex items-center gap-3">
+              {/* Contact CTA — desktop only */}
+              <a
+                href={`mailto:${personal.email}`}
+                className="hidden lg:inline-flex btn-primary text-xs px-4 py-2 min-h-0"
+              >
+                Hire Me
+              </a>
 
-      {/* Mobile Slide-down Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/10 px-6 py-6"
-          >
-            <div className="flex flex-col gap-4">
-              {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => handleNavClick(e, item.href)}
-                  className="text-base font-medium text-gray-200 hover:text-orange-500 py-1 transition-colors"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-mono text-gray-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Available for opportunities</span>
-                </div>
-                <a
-                  href="/resume.pdf"
-                  download
-                  className="px-3.5 py-1.5 rounded-md bg-orange-500 text-white text-xs font-semibold"
-                >
-                  Resume
-                </a>
-              </div>
+              {/* Mobile hamburger */}
+              <button
+                type="button"
+                onClick={() => setMobileOpen((o) => !o)}
+                className="
+                  lg:hidden flex items-center justify-center w-10 h-10
+                  rounded-lg border border-border text-ink-700
+                  hover:text-ink-900 hover:border-ink-500 transition-base
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
+                "
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-menu"
+              >
+                {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-};
+          </nav>
+        </div>
+      </header>
 
-export default Navbar;
+      {/* ── Mobile menu overlay ───────────────────────────── */}
+      {/* Backdrop */}
+      <div
+        className={`
+          fixed inset-0 z-40 bg-ink-900/20 backdrop-blur-sm lg:hidden
+          transition-opacity duration-300
+          ${mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
+        `}
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+      />
+
+      {/* Slide-down panel */}
+      <div
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        className={`
+          fixed top-[72px] left-0 right-0 z-40 lg:hidden max-h-[calc(100vh-72px)] overflow-y-auto
+          bg-canvas border-b border-border shadow-card-md
+          transform transition-all duration-300 ease-smooth origin-top
+          ${mobileOpen ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0 pointer-events-none'}
+        `}
+      >
+        <div className="container-content py-5">
+          <ul className="flex flex-col gap-1" role="list">
+            {navLinks.map(({ label, href }) => {
+              const id = href.replace('#', '');
+              const isActive = activeSection === id;
+              return (
+                <li key={href}>
+                  <a
+                    href={href}
+                    onClick={(e) => handleNavClick(e, href)}
+                    className={`
+                      flex items-center px-4 py-3 rounded-xl text-sm font-medium
+                      transition-base
+                      ${isActive
+                        ? 'bg-accent-light text-accent'
+                        : 'text-ink-700 hover:bg-surface hover:text-ink-900'}
+                    `}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {label}
+                    {isActive && (
+                      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Mobile CTA */}
+          <div className="mt-5 pt-5 border-t border-border">
+            <a
+              href={`mailto:${personal.email}`}
+              className="btn-primary w-full justify-center text-sm"
+              onClick={() => setMobileOpen(false)}
+            >
+              Hire Me
+            </a>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+

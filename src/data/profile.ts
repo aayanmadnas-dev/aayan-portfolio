@@ -1,8 +1,48 @@
+// ─────────────────────────────────────────────────────────────────────────────
 // src/data/profile.ts
+//
+// CENTRALIZED DATA FILE
+// Update your personal info, skills, projects, and links here.
+// No need to touch any component files for content changes.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface Certificate {
+  id: string;
+  title: string;
+  organization: string;
+  fileUrl: string | null;
+  previewUrl: string | null;
+  category: string;
+  placeholderNotice: string;
+}
+
+export interface TechnicalSkill {
+  name: string;
+  badge: string;
+}
+
+export interface TechnicalSkillsCategory {
+  id: 'using' | 'learning' | 'interest';
+  title: string;
+  subtitle: string;
+  statusTag: string;
+  items: TechnicalSkill[];
+}
+
+export interface InternshipDetails {
+  organization: string;
+  role: string;
+  status: string;
+  project: {
+    title: string;
+    description: string;
+    objectives: string[];
+  };
+}
 
 export interface SkillItem {
   name: string;
-  icon: string;
+  icon: string; // emoji or icon name
 }
 
 export interface SkillCategory {
@@ -10,294 +50,446 @@ export interface SkillCategory {
   items: SkillItem[];
 }
 
+export interface ProjectDemoAccess {
+  hasDemoAccess: boolean;
+  isVerified: boolean;
+  warningMessage?: string;
+  securityNotice: string;
+  email: string;
+  password: string;
+  role: string;
+}
+
 export interface Project {
   id: string;
   name: string;
   category: string;
-  filterCategory: 'Web Dev' | 'C++' | 'Creative';
+  categoryTag: string; // filter tag
   description: string;
-  features: string[];
+  status?: 'Production' | 'Work in Progress' | 'Completed';
+  isWip?: boolean;
+  context?: string;
+  features?: string[];
+  objectives?: string[];
   tech: string[];
   github: string | null;
   live: string | null;
-  color: string;
-  featured: boolean;
+  accentColor: string; // tailwind bg class for card accent
+  demoAccess?: ProjectDemoAccess;
 }
 
-export interface JourneyItem {
+export interface JourneyMilestone {
   year: string;
   title: string;
   description: string;
 }
 
-export interface EducationInfo {
+export interface Education {
   institution: string;
   degree: string;
+  field: string;
+  specialization: string;
   location: string;
   expected: string;
   description: string;
-  coursework: string[];
+  scheduleConfig: {
+    startDate: string | null;
+    semesterDurationMonths: number;
+    totalSemesters: number;
+    manualOverrideSemester: number | null;
+    initialFallbackSemester: number;
+  };
+}
+
+export interface Internship {
+  role: string;
+  organization: string;
+  status: string;
+  focus: string;
 }
 
 export interface PersonalInfo {
   name: string;
+  firstName: string;
   tagline: string;
-  role: string;
-  subtitle: string;
-  supportingText: string;
+  careerGoal: string;
+  degree: string;
+  roles: string[];
   email: string;
   github: string;
   linkedin: string;
   location: string;
-  availability: string;
-  photoUrl: string;
   bio: string[];
-  rotatingInterests: string[];
+  strengths: { name: string; description: string }[];
+  interests: string[];
+  internship: Internship;
+  availability: boolean;
+  availabilityLabel: string;
 }
 
-export interface StatItem {
-  label: string;
-  value: string;
-}
+// ── Personal Info ─────────────────────────────────────────────────────────────
+export const personal: PersonalInfo = {
+  name:          'Aayan Madnas',
+  firstName:     'Aayan',
+  tagline:       'Aspiring Data Scientist passionate about Machine Learning and Cybersecurity.',
+  careerGoal:    'Data Scientist',
+  degree:        'B.Tech CSE (AI/ML)',
+  roles: [
+    'Aspiring Data Scientist',
+    'Machine Learning Enthusiast',
+    'Cybersecurity Learner',
+  ],
+  email:             'aayanmadnas@outlook.com',
+  github:            'https://github.com/aayanmadnas-dev',
+  linkedin:          'https://linkedin.com/in/aayan-madnas-33a5a636',
+  location:          'Indore, India',
+  availability:      true,
+  availabilityLabel: 'Open to opportunities & collaborations',
+  bio: [
+    "I'm Aayan Madnas, a Computer Science Engineering student specializing in AI/ML at Chameli Devi Group of Institutions, based in Indore, India.",
+    "Driven by analytical thinking and an engineering mindset, my ultimate career goal is to become a Data Scientist — solving real-world challenges with intelligent algorithms, clean data pipelines, and secure architectures.",
+    "Currently, I am expanding my practical domain expertise through an ongoing Data Science Internship at Unified Mentors, where I focus on real-world data processing, analysis, and applied machine learning models.",
+    "Alongside academic coursework and professional training, I continually deepen my knowledge in Data Science, Machine Learning, and Cybersecurity.",
+  ],
+  strengths: [
+    {
+      name: 'Problem Solving',
+      description: 'Deconstructing complex computational problems into clear, structured, and efficient solutions.',
+    },
+    {
+      name: 'Curiosity',
+      description: 'Eager exploration of emerging AI paradigms, mathematical models, and secure software concepts.',
+    },
+    {
+      name: 'Practical Knowledge',
+      description: 'Grounding theoretical algorithms in functional code, projects, and hands-on internship experience.',
+    },
+    {
+      name: 'Consistency',
+      description: 'Dedicated daily learning habit, code iteration, and continuous skill refinement.',
+    },
+  ],
+  interests: ['Data Science', 'Machine Learning', 'Cybersecurity'],
+  internship: {
+    role: 'Data Science Intern',
+    organization: 'Unified Mentors',
+    status: 'Ongoing',
+    focus: 'Applied data analysis, predictive modeling, and real-world machine learning implementations.',
+  },
+};
 
-export interface ProfileData {
-  personal: PersonalInfo;
-  stats: StatItem[];
-  skills: SkillCategory[];
-  projects: Project[];
-  journey: JourneyItem[];
-  education: EducationInfo;
-}
+// ── Education ──────────────────────────────────────────────────────────────────
+export const education: Education = {
+  institution:    'Chameli Devi Group of Institutions',
+  degree:         'Bachelor of Technology',
+  field:          'Computer Science Engineering',
+  specialization: 'Computer Science Engineering — AI/ML',
+  location:       'Indore, India',
+  expected:       '2029',
+  description:    'Comprehensive engineering curriculum centered on Artificial Intelligence, Machine Learning algorithms, Data Structures, Mathematics, and Computer Science fundamentals.',
+  scheduleConfig: {
+    // Configurable start date: set to null initially so we never invent an unconfigured date
+    startDate: null,
+    semesterDurationMonths: 6,
+    totalSemesters: 8,
+    // Configurable manual override: initially set to 3 to display 3rd Semester
+    manualOverrideSemester: 3,
+    initialFallbackSemester: 3,
+  },
+};
 
-export const profile: ProfileData = {
-  personal: {
-    name: 'Aayan Madnas',
-    role: 'Software Engineering Student | Web Developer | Data Science Enthusiast',
-    subtitle: 'Software Engineering Student',
-    tagline: 'Building meaningful digital experiences through code.',
-    supportingText:
-      'I enjoy transforming ideas into practical software solutions, exploring modern technologies and building applications that solve real-world problems.',
-    email: 'aayanmadnas@outlook.com',
-    github: 'https://github.com/aayanmadnas-dev',
-    linkedin: 'https://linkedin.com/in/aayan-madnas-33a5a636',
-    location: 'Indore, Madhya Pradesh, India',
-    availability: 'Available for opportunities',
-    photoUrl: '/images/profile.png',
-    bio: [
-      "I'm Aayan Madnas, a Software Engineering student at Chameli Devi Group of Institutions, India.",
-      'I am passionate about software development, web technologies and building practical applications.',
-      'I enjoy working with programming languages, exploring new technologies, solving problems and turning ideas into functional products.',
-      'Alongside software engineering, I am developing my knowledge of data science, data analysis and machine learning.',
-      'My goal is to continuously improve my technical abilities and contribute to meaningful technology projects.',
-    ],
-    rotatingInterests: [
-      'Software Engineer',
-      'Web Developer',
-      'Problem Solver',
-      'Data Science Enthusiast',
+// ── Technical Skills (Phase 4 Verified Categories) ─────────────────────────────
+export const technicalSkills: TechnicalSkillsCategory[] = [
+  {
+    id: 'using',
+    title: 'Currently Using',
+    subtitle: 'Active tools & technologies applied in daily workflow and projects',
+    statusTag: 'Active Stack',
+    items: [
+      { name: 'Python', badge: 'Programming Language' },
+      { name: 'VS Code', badge: 'Development Environment' },
+      { name: 'Jupyter Notebook', badge: 'Interactive Analysis' },
+      { name: 'Google Colab', badge: 'Cloud Computing' },
+      { name: 'GitHub commands', badge: 'Version Control' },
     ],
   },
-  stats: [
-    { label: 'Projects Built', value: '5+' },
-    { label: 'Technologies', value: '12+' },
-    { label: 'Currently Learning', value: 'Data Science' },
-    { label: 'Expected Graduation', value: '2029' },
-  ],
-  skills: [
-    {
-      category: 'Programming',
-      items: [
-        { name: 'C++', icon: '⚡' },
-        { name: 'Python', icon: '🐍' },
-        { name: 'JavaScript', icon: '📜' },
-        { name: 'PHP', icon: '🐘' },
-      ],
-    },
-    {
-      category: 'Frontend',
-      items: [
-        { name: 'HTML5', icon: '🌐' },
-        { name: 'CSS3', icon: '🎨' },
-        { name: 'Responsive Web Design', icon: '📱' },
-      ],
-    },
-    {
-      category: 'Core Concepts',
-      items: [
-        { name: 'Object-Oriented Programming', icon: '🧩' },
-        { name: 'Data Structures and Algorithms', icon: '🌲' },
-        { name: 'Database Fundamentals', icon: '🗄️' },
-      ],
-    },
-    {
-      category: 'Tools',
-      items: [
-        { name: 'Git', icon: '🌿' },
-        { name: 'GitHub', icon: '🐙' },
-        { name: 'Visual Studio Code', icon: '💻' },
-        { name: 'Jupyter Notebook', icon: '📓' },
-      ],
-    },
-    {
-      category: 'Areas of Interest',
-      items: [
-        { name: 'Data Science', icon: '📊' },
-        { name: 'Data Analysis', icon: '📈' },
-        { name: 'Machine Learning', icon: '🤖' },
-        { name: 'UI/UX', icon: '✨' },
-      ],
-    },
-  ],
-  projects: [
-    {
-      id: 'retail-shop',
-      name: 'Retail-shop',
-      category: 'Retail Management SaaS',
-      filterCategory: 'Web Dev',
-      description:
-        'A retail management platform designed to simplify billing, inventory management and business operations for retail stores.',
-      features: [
-        'Point of Sale billing system with rapid checkout',
-        'Real-time inventory & stock tracking',
-        'Customer management and ledger tracking',
-        'Sales reporting and performance analytics',
-        'Business management and order auditing',
-        'Mobile-first responsive interface',
-      ],
-      tech: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Vercel'],
-      github: 'https://github.com/aayanmadnas-dev/Retail-shop',
-      live: 'https://retail-shop-iota.vercel.app/',
-      color: '#ff6600',
-      featured: true,
-    },
-    {
-      id: 'scrapflow',
-      name: 'ScrapFlow',
-      category: 'Scrap Shop Udhaar Management System',
-      filterCategory: 'Web Dev',
-      description:
-        'A management application designed to simplify credit records, transactions and financial tracking for scrap businesses.',
-      features: [
-        'Udhaar (credit) and debit balance ledger',
-        'Daily scrap material weight & rate calculation',
-        'Customer account ledger and repayment logs',
-        'Cashflow and pending debt summaries',
-      ],
-      tech: ['JavaScript', 'HTML5', 'CSS3', 'Local Storage'],
-      github: null,
-      live: null,
-      color: '#3b82f6',
-      featured: false,
-    },
-    {
-      id: 'auto-garage',
-      name: 'Auto Garage Management System',
-      category: 'Web Development',
-      filterCategory: 'Web Dev',
-      description:
-        'A PHP and MySQL-based application designed to organize garage management operations.',
-      features: [
-        'Vehicle service intake and job card creation',
-        'Parts inventory tracking and supplier records',
-        'Mechanic task assignment and billing workflows',
-        'Customer vehicle repair history log',
-      ],
-      tech: ['PHP', 'MySQL', 'JavaScript', 'CSS3'],
-      github: null,
-      live: null,
-      color: '#10b981',
-      featured: false,
-    },
-    {
-      id: 'atm-logic',
-      name: 'ATM Logic',
-      category: 'C++ Programming',
-      filterCategory: 'C++',
-      description:
-        'A C++ programming project demonstrating ATM-style transaction logic and object-oriented programming concepts.',
-      features: [
-        'Secure multi-tier PIN verification',
-        'Withdrawal, deposit and account balance inquiry',
-        'Encapsulation and robust class hierarchies',
-        'Edge-case handling with input verification',
-      ],
-      tech: ['C++', 'OOP', 'Data Structures', 'Console Architecture'],
-      github: null,
-      live: null,
-      color: '#8b5cf6',
-      featured: false,
-    },
-    {
-      id: '3d-portfolio',
-      name: '3D Portfolio Website',
-      category: 'Creative Web Development',
-      filterCategory: 'Creative',
-      description:
-        'An interactive portfolio experience exploring Three.js and modern web animations.',
-      features: [
-        'Interactive 3D particle canvas with WebGL',
-        'Framer Motion scroll-driven animations',
-        'Editorial dark aesthetics with electric orange accents',
-        'Responsive layout across desktop, tablet, and mobile',
-      ],
-      tech: ['React', 'TypeScript', 'Three.js', 'React Three Fiber', 'Tailwind CSS'],
-      github: null,
-      live: null,
-      color: '#ec4899',
-      featured: false,
-    },
-  ],
-  journey: [
-    {
-      year: '2023',
-      title: 'Learning Programming Fundamentals',
-      description:
-        'Began the software engineering journey by diving into core computer science concepts, algorithmic logic, and fundamental problem solving.',
-    },
-    {
-      year: '2023 – 2024',
-      title: 'Exploring C++ & Python',
-      description:
-        'Mastered object-oriented programming and data structures in C++, and expanded into Python for scripting, automation, and computational logic.',
-    },
-    {
-      year: '2024',
-      title: 'Developing Web Applications',
-      description:
-        'Transitioned into modern web development with JavaScript, responsive design, and full-stack concepts using PHP and relational databases.',
-    },
-    {
-      year: '2024 – 2025',
-      title: 'Working on Practical Software Projects',
-      description:
-        'Engineered operational management systems including ScrapFlow, Auto Garage Management, and the Retail-shop SaaS platform solving actual small-business challenges.',
-    },
-    {
-      year: '2025',
-      title: 'Building SaaS Applications',
-      description:
-        'Designed and deployed production-ready, responsive SaaS applications on Vercel with structured data workflows and intuitive user interfaces.',
-    },
-    {
-      year: 'Present',
-      title: 'Exploring Data Science & Machine Learning',
-      description:
-        'Actively expanding knowledge into data science, exploratory data analysis using Jupyter Notebook, and foundational machine learning techniques.',
-    },
-  ],
-  education: {
-    institution: 'Chameli Devi Group of Institutions',
-    degree: 'Engineering Student',
-    location: 'Indore, Madhya Pradesh, India',
-    expected: '2029',
-    description:
-      'Pursuing an engineering degree with a focus on computer science, core programming paradigms, data structures, algorithms, database systems, and modern software development practices.',
-    coursework: [
-      'Data Structures & Algorithms',
-      'Object-Oriented Programming (C++)',
-      'Database Management Systems',
-      'Discrete Mathematics & Logic',
-      'Computer Architecture & OS Basics',
+  {
+    id: 'learning',
+    title: 'Currently Learning',
+    subtitle: 'Under active academic study and practical progression',
+    statusTag: 'In Progress',
+    items: [
+      { name: 'Machine Learning concepts', badge: 'Algorithmic Theory' },
+      { name: 'Predictive modeling', badge: 'Statistical Analysis' },
+    ],
+  },
+  {
+    id: 'interest',
+    title: 'Areas of Interest',
+    subtitle: 'Domain specializations driving long-term engineering focus',
+    statusTag: 'Core Focus',
+    items: [
+      { name: 'Data Science', badge: 'Data Analytics & Insights' },
+      { name: 'Machine Learning', badge: 'Intelligent Systems' },
+      { name: 'Cybersecurity', badge: 'System & Data Protection' },
+    ],
+  },
+];
+
+// ── Internship Experience (Phase 4 Verified Details) ───────────────────────────
+export const internshipExperience: InternshipDetails = {
+  organization: 'Unified Mentors',
+  role: 'Data Science Intern',
+  status: 'Currently Ongoing',
+  project: {
+    title: 'Coffee Shop Sales Analysis',
+    description: 'An analytical data science investigation analyzing retail sales data across temporal dimensions to uncover customer purchasing patterns and operational bottlenecks.',
+    objectives: [
+      'Daily sales analysis',
+      'Weekly sales analysis',
+      'Yearly sales analysis',
+      'Identify busiest weekday',
+      'Identify peak sales hours',
     ],
   },
 };
+
+// ── Skills ────────────────────────────────────────────────────────────────────
+export const skills: SkillCategory[] = [
+  {
+    category: 'Programming',
+    items: [
+      { name: 'C++',        icon: '⚙️' },
+      { name: 'Python',     icon: '🐍' },
+      { name: 'JavaScript', icon: '⚡' },
+      { name: 'PHP',        icon: '🐘' },
+    ],
+  },
+  {
+    category: 'Frontend',
+    items: [
+      { name: 'HTML5',                icon: '🌐' },
+      { name: 'CSS3',                 icon: '🎨' },
+      { name: 'Responsive Web Design', icon: '📱' },
+    ],
+  },
+  {
+    category: 'Core Concepts',
+    items: [
+      { name: 'Object-Oriented Programming', icon: '🧩' },
+      { name: 'Data Structures & Algorithms', icon: '🗂️' },
+      { name: 'Database Fundamentals',        icon: '🗃️' },
+    ],
+  },
+  {
+    category: 'Tools',
+    items: [
+      { name: 'Git',               icon: '🔧' },
+      { name: 'GitHub',            icon: '🐙' },
+      { name: 'Visual Studio Code', icon: '💻' },
+      { name: 'Jupyter Notebook',   icon: '📓' },
+    ],
+  },
+  {
+    category: 'Areas of Interest',
+    items: [
+      { name: 'Data Science',    icon: '📊' },
+      { name: 'Data Analysis',   icon: '🔬' },
+      { name: 'Machine Learning', icon: '🤖' },
+      { name: 'UI/UX',           icon: '✏️' },
+    ],
+  },
+];
+
+// ── Projects ──────────────────────────────────────────────────────────────────
+export const projects: Project[] = [
+  {
+    id:          'retailflow',
+    name:        'RetailFlow',
+    category:    'Retail Management SaaS',
+    categoryTag: 'Web Application',
+    status:      'Production',
+    isWip:       false,
+    description: 'A cloud-based retail management platform designed to streamline billing, real-time inventory tracking, customer accounts, and store operations.',
+    features: [
+      'Point of Sale billing',
+      'Inventory management',
+      'Customer management',
+      'Sales reporting',
+      'Business management',
+      'Responsive interface',
+    ],
+    tech:        ['JavaScript', 'HTML5', 'CSS3', 'Node.js', 'Vercel'],
+    github:      'https://github.com/aayanmadnas-dev/Retail-shop',
+    live:        'https://retail-shop-iota.vercel.app/',
+    accentColor: 'bg-blue-600',
+    demoAccess: {
+      hasDemoAccess: true,
+      isVerified: true,
+      securityNotice:
+        'Security Notice: This demo access uses public guest credentials restricted to isolated demonstration data with safe, non-administrative permissions. Administrator credentials are never exposed.',
+      email: 'demo-guest@retailflow.app',
+      password: 'DemoGuest2025!',
+      role: 'Guest Demo (Restricted Sandbox)',
+    },
+  },
+  {
+    id:          'coffee-shop-sales',
+    name:        'Coffee Shop Sales Analysis',
+    category:    'Data Science & Analytics',
+    categoryTag: 'Data Analytics',
+    status:      'Work in Progress',
+    isWip:       true,
+    context:     'Unified Mentors Internship',
+    description: 'An ongoing data science project analyzing retail transactions to uncover temporal sales patterns, peak revenue windows, and store operation trends without requiring authentication.',
+    objectives: [
+      'Daily sales analysis',
+      'Weekly sales analysis',
+      'Yearly sales analysis',
+      'Identify busiest weekday',
+      'Identify peak sales hours',
+    ],
+    tech:        ['Python', 'Jupyter Notebook', 'Data Analytics', 'VS Code'],
+    github:      null,
+    live:        null, // No live preview URL provided yet — no fake URL or fake demo
+    accentColor: 'bg-indigo-600',
+  },
+  {
+    id:          'scrapflow',
+    name:        'ScrapFlow',
+    category:    'Scrap Shop Udhaar Management',
+    categoryTag: 'Web Dev',
+    description: 'A management application designed to simplify credit records, transactions and financial tracking for scrap businesses.',
+    features: [
+      'Credit record management',
+      'Transaction tracking',
+      'Financial summaries',
+      'Customer ledger',
+    ],
+    tech:        ['PHP', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
+    github:      null,
+    live:        null,
+    accentColor: 'bg-emerald-500',
+  },
+  {
+    id:          'auto-garage',
+    name:        'Auto Garage Management System',
+    category:    'Web Development',
+    categoryTag: 'Web Dev',
+    description: 'A PHP and MySQL-based application designed to organize garage management operations.',
+    features: [
+      'Job card management',
+      'Service tracking',
+      'Customer records',
+      'Parts inventory',
+    ],
+    tech:        ['PHP', 'MySQL', 'HTML', 'CSS'],
+    github:      null,
+    live:        null,
+    accentColor: 'bg-orange-500',
+  },
+  {
+    id:          'atm-logic',
+    name:        'ATM Logic',
+    category:    'C++ Programming',
+    categoryTag: 'C++',
+    description: 'A C++ programming project demonstrating ATM-style transaction logic and object-oriented programming concepts.',
+    features: [
+      'Account balance inquiry',
+      'Deposit & withdrawal logic',
+      'OOP class design',
+      'Error handling',
+    ],
+    tech:        ['C++', 'OOP'],
+    github:      null,
+    live:        null,
+    accentColor: 'bg-purple-500',
+  },
+  {
+    id:          '3d-portfolio',
+    name:        '3D Portfolio Website',
+    category:    'Creative Web Development',
+    categoryTag: 'Creative',
+    description: 'An interactive portfolio experience exploring Three.js and modern web animations.',
+    features: [
+      'Three.js 3D scene',
+      'Scroll-based animations',
+      'Interactive particles',
+      'Modern design',
+    ],
+    tech:        ['React', 'Three.js', 'TypeScript', 'Tailwind CSS'],
+    github:      null,
+    live:        null,
+    accentColor: 'bg-pink-500',
+  },
+];
+
+// ── Certificates (Phase 6 Confirmed Records) ──────────────────────────────────
+export const certificates: Certificate[] = [
+  {
+    id: 'azure-training',
+    title: 'Microsoft Azure Training Certificate',
+    organization: 'Chameli Devi Group of Institutions',
+    fileUrl: null,
+    previewUrl: null,
+    category: 'Cloud Computing & Infrastructure',
+    placeholderNotice: 'Official Certificate Document Pending Upload',
+  },
+  {
+    id: 'lit-chowk-volunteer',
+    title: 'Lit Chowk Volunteer Certificate',
+    organization: 'Lit Chowk',
+    fileUrl: null,
+    previewUrl: null,
+    category: 'Community Volunteering',
+    placeholderNotice: 'Official Certificate Document Pending Upload',
+  },
+];
+
+// ── Journey ───────────────────────────────────────────────────────────────────
+export const journey: JourneyMilestone[] = [
+  {
+    year:        '2023',
+    title:       'Programming Fundamentals',
+    description: 'Started learning programming fundamentals — logic, problem-solving and core computer science concepts.',
+  },
+  {
+    year:        '2023',
+    title:       'C++ & Python',
+    description: 'Explored C++ for systems programming and OOP, and Python for scripting and automation.',
+  },
+  {
+    year:        '2024',
+    title:       'Web Development',
+    description: 'Began building web applications using HTML, CSS, JavaScript, PHP and MySQL.',
+  },
+  {
+    year:        '2024',
+    title:       'Practical Software Projects',
+    description: 'Built real-world applications including the Auto Garage Management System and ATM Logic project.',
+  },
+  {
+    year:        '2025',
+    title:       'SaaS Applications',
+    description: 'Developed the Retail-shop SaaS platform and ScrapFlow management application, shipping to production.',
+  },
+  {
+    year:        '2025–Present',
+    title:       'Data Science & Machine Learning',
+    description: 'Exploring data analysis, data science workflows and machine learning concepts alongside engineering studies.',
+  },
+];
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+export const navLinks = [
+  { label: 'Home',         href: '#home' },
+  { label: 'About',        href: '#about' },
+  { label: 'Education',    href: '#education' },
+  { label: 'Skills',       href: '#skills' },
+  { label: 'Journey',      href: '#journey' },
+  { label: 'Projects',     href: '#projects' },
+  { label: 'Certificates', href: '#certificates' },
+  { label: 'Activity',     href: '#github' },
+  { label: 'Contact',      href: '#contact' },
+];
+

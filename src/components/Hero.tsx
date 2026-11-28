@@ -1,336 +1,267 @@
-// src/components/Hero.tsx
-import React, { Component, ErrorInfo, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Points, PointMaterial } from '@react-three/drei';
-import * as THREE from 'three';
-import { ArrowDown, Download, Sparkles, Send, Briefcase } from 'lucide-react';
-import { profile } from '@/data/profile';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { MapPin, ArrowRight, Mail, Brain, Shield, Sparkles, FileDown } from 'lucide-react';
+import { Container } from './layout/Container';
+import aayanPortrait from '../assets/images/aayan-hero.png';
+import aayanPortraitWebp from '../assets/images/aayan-hero.webp';
 
-// Error Boundary for React Three Fiber Canvas
-interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback: ReactNode;
-}
-
-interface ErrorBoundaryState {
-  hasError: boolean;
-}
-
-class WebGLErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(_: Error): ErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.warn('WebGL / R3F Canvas failed to render, falling back to CSS:', error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback;
-    }
-    return this.props.children;
-  }
-}
-
-// 3D Particles Component
-const ParticleField: React.FC = () => {
-  const pointsRef = useRef<THREE.Points>(null!);
-  const count = 750;
-
-  const positions = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i += 3) {
-      pos[i] = (Math.random() - 0.5) * 14;
-      pos[i + 1] = (Math.random() - 0.5) * 14;
-      pos[i + 2] = (Math.random() - 0.5) * 10;
-    }
-    return pos;
-  }, [count]);
-
-  useFrame((state, delta) => {
-    if (pointsRef.current) {
-      pointsRef.current.rotation.x += delta * 0.04;
-      pointsRef.current.rotation.y += delta * 0.06;
-
-      // Mouse responsive subtle tilt
-      const targetX = state.pointer.x * 0.3;
-      const targetY = state.pointer.y * 0.3;
-      pointsRef.current.position.x += (targetX - pointsRef.current.position.x) * 0.05;
-      pointsRef.current.position.y += (targetY - pointsRef.current.position.y) * 0.05;
-    }
-  });
-
-  return (
-    <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={pointsRef} positions={positions} stride={3} frustumCulled={false}>
-        <PointMaterial
-          transparent
-          color="#ff6600"
-          size={0.035}
-          sizeAttenuation={true}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </Points>
-    </group>
-  );
-};
-
-// CSS Fallback background
-const CSSBackground: React.FC = () => (
-  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[140px] animate-pulse" />
-    <div className="absolute bottom-10 right-1/4 w-[450px] h-[450px] bg-orange-600/10 rounded-full blur-[160px]" />
-    <div className="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
-  </div>
-);
-
-export const Hero: React.FC = () => {
-  const [interestIndex, setInterestIndex] = useState(0);
-  const interests = profile.personal.rotatingInterests;
+export function Hero() {
+  const [mounted, setMounted] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, isHovered: false });
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setInterestIndex((prev) => (prev + 1) % interests.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [interests.length]);
+    // Check user preference for reduced motion
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(motionQuery.matches);
 
-  const scrollToSection = (id: string) => {
-    const elem = document.querySelector(id);
-    if (elem) elem.scrollIntoView({ behavior: 'smooth' });
-  };
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      setIsReducedMotion(e.matches);
+    };
+
+    motionQuery.addEventListener('change', handleMotionChange);
+
+    // Trigger entrance animation on mount
+    const timer = setTimeout(() => setMounted(true), 50);
+
+    return () => {
+      motionQuery.removeEventListener('change', handleMotionChange);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Smooth mouse tilt & parallax calculations
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isReducedMotion || !cardRef.current) return;
+
+      const rect = cardRef.current.getBoundingClientRect();
+      const cardCenterX = rect.left + rect.width / 2;
+      const cardCenterY = rect.top + rect.height / 2;
+
+      // Normalized coordinates from -1 to 1
+      const normalizedX = (e.clientX - cardCenterX) / (rect.width / 2);
+      const normalizedY = (e.clientY - cardCenterY) / (rect.height / 2);
+
+      // Max tilt angle: 7 degrees for subtle elegance
+      const maxTilt = 7;
+      setTilt({
+        x: -normalizedY * maxTilt,
+        y: normalizedX * maxTilt,
+        isHovered: true,
+      });
+    },
+    [isReducedMotion]
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    setTilt({ x: 0, y: 0, isHovered: false });
+  }, []);
+
+  // Smooth scroll handler for anchor buttons
+  const handleScrollTo = useCallback((e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    const targetElement = document.getElementById(targetId);
+    if (targetElement) {
+      const navOffset = 72;
+      const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - navOffset;
+      window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+    }
+  }, []);
 
   return (
     <section
-      id="hero"
-      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-[#0a0a0a]"
+      id="home"
+      className="relative min-h-[calc(100vh-72px)] pt-24 pb-16 lg:pt-32 lg:pb-24 bg-canvas flex items-center overflow-hidden"
+      aria-label="Hero Introduction"
     >
-      {/* 3D WebGL Background Canvas with Fallback */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <WebGLErrorBoundary fallback={<CSSBackground />}>
-          <Canvas
-            camera={{ position: [0, 0, 5], fov: 60 }}
-            gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-            dpr={[1, 1.5]}
-            className="w-full h-full pointer-events-none"
+      <Container className="relative z-10 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* ── Left Column: Editorial Introduction ──────────────── */}
+          <div
+            className={`lg:col-span-7 flex flex-col items-start text-left transition-all duration-700 ease-out ${
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            }`}
           >
-            <ambientLight intensity={0.5} />
-            <ParticleField />
-          </Canvas>
-        </WebGLErrorBoundary>
-        {/* Subtle radial lighting overlay */}
-        <div className="absolute inset-0 bg-radial-vignette pointer-events-none bg-gradient-to-b from-transparent via-[#0a0a0a]/30 to-[#0a0a0a]" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center min-h-[calc(100vh-160px)]">
-          {/* Left Column: Editorial Typography & Actions */}
-          <div className="lg:col-span-7 flex flex-col justify-center">
-            {/* Top greeting badge & availability indicator */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-wrap items-center gap-3 mb-5"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono font-medium tracking-wider uppercase">
-                <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                <span>HELLO, I'M AAYAN</span>
-              </div>
-
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-gray-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>{profile.personal.availability}</span>
-              </div>
-            </motion.div>
-
-            {/* Massive Heading */}
-            <motion.h1
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-white uppercase leading-[0.95] mb-4"
-            >
-              AAYAN <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-500">
-                MADNAS
+            {/* Location & Status Tag */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-ink-700 text-xs font-medium mb-6 transition-base hover:border-accent-border">
+              <span className="flex h-2 w-2 relative" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
               </span>
-            </motion.h1>
+              <MapPin size={13} className="text-accent" />
+              <span>Indore, India</span>
+              <span className="text-border">|</span>
+              <span className="text-ink-500 font-normal">Open to Opportunities</span>
+            </div>
 
-            {/* Subtitle & Animated Rotating Intersts */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg sm:text-xl font-medium text-gray-300"
-            >
-              <span className="text-orange-500 font-semibold">{profile.personal.subtitle}</span>
-              <span className="text-gray-600 hidden sm:inline">•</span>
-              <div className="h-8 overflow-hidden inline-flex items-center">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={interests[interestIndex]}
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -20, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="font-mono text-white underline decoration-orange-500 decoration-2 underline-offset-4"
-                  >
-                    {interests[interestIndex]}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-            </motion.div>
+            {/* Main Heading */}
+            <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink-900 leading-[1.1] mb-5">
+              Aayan{' '}
+              <span className="text-accent underline decoration-accent-border decoration-wavy decoration-1 underline-offset-8">
+                Madnas
+              </span>
+            </h1>
 
-            {/* Tagline */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="text-lg sm:text-xl font-normal text-gray-200 mb-3 max-w-xl leading-relaxed"
-            >
-              {profile.personal.tagline}
-            </motion.p>
+            {/* Subtitle / Title */}
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-lg sm:text-2xl font-semibold text-ink-700 tracking-tight">
+                Aspiring Data Scientist
+              </span>
+            </div>
 
-            {/* Supporting Text */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="text-sm sm:text-base text-gray-400 mb-8 max-w-xl leading-relaxed"
-            >
-              {profile.personal.supportingText}
-            </motion.p>
+            {/* Concise professional introduction using only provided details */}
+            <p className="text-base sm:text-lg text-ink-700 leading-relaxed max-w-xl mb-6">
+              Based in Indore, India. Driven by curiosity and a commitment to continuous learning, 
+              focusing on the intersections of modern data science, intelligent systems, and secure computation.
+            </p>
 
-            {/* Three Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex flex-wrap items-center gap-4"
-            >
-              {/* Explore My Work */}
-              <button
-                onClick={() => scrollToSection('#projects')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-medium text-sm transition-all shadow-accent-glow hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>Explore My Work</span>
-              </button>
+            {/* Core Interest Badges */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-8">
+              <span className="text-xs uppercase tracking-wider font-semibold text-ink-500 mr-1">
+                Core Interests:
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-ink-900">
+                <Brain size={13} className="text-accent" />
+                Data Science
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-ink-900">
+                <Sparkles size={13} className="text-accent" />
+                Machine Learning
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-ink-900">
+                <Shield size={13} className="text-accent" />
+                Cybersecurity
+              </span>
+            </div>
 
-              {/* Download Resume */}
+            {/* Call to Action Buttons */}
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
               <a
-                href="/resume.pdf"
-                download
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 hover:border-white/20 font-medium text-sm transition-all backdrop-blur-md hover:scale-[1.02] active:scale-[0.98]"
+                href="#projects"
+                onClick={(e) => handleScrollTo(e, 'projects')}
+                className="btn-primary group w-full sm:w-auto"
               >
-                <Download className="w-4 h-4 text-orange-500" />
-                <span>Download Resume</span>
+                <span>Explore Projects</span>
+                <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
               </a>
 
-              {/* Let's Connect */}
-              <button
-                onClick={() => scrollToSection('#contact')}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-gray-300 hover:text-white font-medium text-sm transition-colors cursor-pointer"
+              <a
+                href="#contact"
+                onClick={(e) => handleScrollTo(e, 'contact')}
+                className="btn-secondary group w-full sm:w-auto"
               >
-                <Send className="w-4 h-4 text-orange-500" />
-                <span>Let's Connect</span>
-              </button>
-            </motion.div>
+                <Mail size={16} className="text-ink-500 group-hover:text-accent transition-colors" />
+                <span>Contact Me</span>
+              </a>
+
+              <a
+                href="/resume/Aayan_Madnas_Data_Science_Resume.docx"
+                download="Aayan_Madnas_Data_Science_Resume.docx"
+                className="btn-secondary group w-full sm:w-auto"
+                title="Download Aayan Madnas Resume (.docx)"
+              >
+                <FileDown size={16} className="text-ink-500 group-hover:text-accent transition-colors" />
+                <span>Download Resume</span>
+              </a>
+            </div>
           </div>
 
-          {/* Right Column: Profile Photograph Centerpiece */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="lg:col-span-5 flex justify-center items-center relative"
+          {/* ── Right Column: Interactive Portrait with 3D Tilt & Parallax ── */}
+          <div
+            className={`lg:col-span-5 relative flex flex-col items-center justify-center transition-all duration-700 delay-150 ease-out ${
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            }`}
           >
-            {/* Subtle background glow behind photo */}
-            <div className="absolute -inset-4 bg-gradient-to-tr from-orange-600/30 via-orange-500/10 to-transparent rounded-3xl blur-2xl opacity-70" />
+            {/* Ambient Depth Glow */}
+            <div
+              className="absolute -inset-4 bg-gradient-to-tr from-accent/15 via-blue-200/25 to-transparent rounded-3xl blur-2xl -z-10 pointer-events-none transform-gpu"
+              aria-hidden="true"
+            />
 
-            {/* Profile Frame with subtle float motion */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative rounded-3xl p-2 bg-gradient-to-b from-white/15 to-white/5 border border-white/15 backdrop-blur-md shadow-2xl max-w-sm sm:max-w-md w-full"
+            {/* 3D Perspective Card Container */}
+            <div
+              ref={cardRef}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              style={{
+                perspective: '1200px',
+              }}
+              className="relative w-full max-w-[420px] aspect-[4/5] cursor-pointer group"
             >
-              <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-[#161616]">
-                <img
-                  src={profile.personal.photoUrl}
-                  alt={profile.personal.name}
-                  className="w-full h-full object-cover object-center filter brightness-95 contrast-105 transition-all duration-700 hover:scale-105"
-                  onError={(e) => {
-                    // Graceful fallback avatar if image fails to load
-                    const target = e.currentTarget;
-                    target.style.display = 'none';
-                    const parent = target.parentElement;
-                    if (parent) {
-                      parent.innerHTML = `
-                        <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#161616]">
-                          <div class="w-24 h-24 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center mb-4 text-3xl font-black text-orange-500">AM</div>
-                          <p class="text-white font-bold text-lg">Aayan Madnas</p>
-                          <p class="text-gray-400 text-xs mt-1">Profile Photo Placeholder<br/>Add profile.png to public/images/</p>
-                        </div>
-                      `;
-                    }
-                  }}
+              {/* Tilt Wrapper */}
+              <div
+                style={{
+                  transform: isReducedMotion
+                    ? 'none'
+                    : `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                  transition: tilt.isHovered
+                    ? 'transform 0.12s ease-out'
+                    : 'transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s ease',
+                  transformStyle: 'preserve-3d',
+                }}
+                className="w-full h-full rounded-3xl bg-surface/80 border border-border/80 p-3 sm:p-4 shadow-card-lg hover:shadow-2xl transition-all duration-300 relative flex flex-col items-center justify-center overflow-hidden"
+              >
+                {/* Background Pattern / Grid Detail */}
+                <div
+                  className="absolute inset-0 bg-[radial-gradient(#E5E5E0_1px,transparent_1px)] [background-size:16px_16px] opacity-40 rounded-3xl pointer-events-none"
+                  aria-hidden="true"
                 />
 
-                {/* Subtle Cinematic Vignette on Image */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/90 via-transparent to-transparent pointer-events-none" />
+                {/* Portrait Frame with object-fit: contain */}
+                <div
+                  style={{
+                    transform: isReducedMotion ? 'none' : 'translateZ(25px)',
+                    transformStyle: 'preserve-3d',
+                  }}
+                  className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
+                >
+                  <picture className="w-full h-full flex items-center justify-center">
+                    <source srcSet={aayanPortraitWebp} type="image/webp" />
+                    <img
+                      src={aayanPortrait}
+                      alt="Aayan Madnas — Aspiring Data Scientist"
+                      width={583}
+                      height={675}
+                      className="w-full h-full object-contain drop-shadow-md select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.02]"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </picture>
+                </div>
 
-                {/* Bottom Overlay Label inside Frame */}
-                <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-between">
+                {/* Floating Parallax Badge */}
+                <div
+                  style={{
+                    transform: isReducedMotion ? 'none' : 'translateZ(40px)',
+                    transformStyle: 'preserve-3d',
+                  }}
+                  className="absolute bottom-5 left-5 right-5 bg-canvas/90 backdrop-blur-md border border-border/80 rounded-xl px-4 py-2.5 shadow-card flex items-center justify-between pointer-events-none transition-all duration-300"
+                >
                   <div>
-                    <p className="text-xs uppercase tracking-wider font-mono text-orange-400">
-                      Engineering Student
+                    <p className="text-xs font-semibold text-ink-900 leading-tight">
+                      Aayan Madnas
                     </p>
-                    <p className="text-sm font-semibold text-white">Chameli Devi Institutions</p>
+                    <p className="text-[11px] text-ink-500">
+                      Aspiring Data Scientist
+                    </p>
                   </div>
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400">
-                    <Sparkles className="w-4 h-4" />
+                  <div className="flex items-center gap-1 text-[11px] font-medium text-accent bg-accent-light px-2 py-0.5 rounded-full border border-accent-border/60">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                    <span>Indore, IN</span>
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Decorative Corner Accent */}
-              <div className="absolute -top-1.5 -right-1.5 w-6 h-6 border-t-2 border-r-2 border-orange-500 rounded-tr-lg pointer-events-none" />
-              <div className="absolute -bottom-1.5 -left-1.5 w-6 h-6 border-b-2 border-l-2 border-orange-500 rounded-bl-lg pointer-events-none" />
-            </motion.div>
-          </motion.div>
+            {/* Subtle caption beneath */}
+            <p className="text-xs text-ink-500 text-center mt-4 flex items-center gap-1.5">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
+              <span>Interactive 3D Depth &amp; Perspective</span>
+            </p>
+          </div>
         </div>
-
-        {/* Scroll-down Arrow Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.5 }}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer z-20"
-          onClick={() => scrollToSection('#about')}
-        >
-          <span className="text-[10px] uppercase font-mono tracking-widest text-gray-400">
-            Scroll Down
-          </span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="p-1.5 rounded-full bg-white/5 border border-white/10 text-orange-400"
-          >
-            <ArrowDown className="w-4 h-4" />
-          </motion.div>
-        </motion.div>
-      </div>
+      </Container>
     </section>
   );
-};
-
-export default Hero;
+}

@@ -11,7 +11,15 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    open: true,
+  },
+  build: {
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+        },
+      },
+    },
   },
 });
-
