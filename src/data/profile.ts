@@ -486,7 +486,6 @@ export const navLinks = [
   { label: 'About',        href: '#about' },
   { label: 'Education',    href: '#education' },
   { label: 'Skills',       href: '#skills' },
-  { label: 'Journey',      href: '#journey' },
   { label: 'Projects',     href: '#projects' },
   { label: 'Certificates', href: '#certificates' },
   { label: 'Activity',     href: '#github' },
