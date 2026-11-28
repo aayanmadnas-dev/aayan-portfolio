@@ -191,7 +191,7 @@ export function Skills() {
     </div>
   ))}
 </div>
-
+</div>
 
                 {/* Footer Note */}
                 <div className="mt-6 pt-4 border-t border-border/80 flex items-center justify-between text-[11px] text-ink-500">
