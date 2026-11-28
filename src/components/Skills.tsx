@@ -165,47 +165,33 @@ export function Skills() {
                     {cat.subtitle}
                   </p>
 
-                  {/* Skills List in Category */}
-                  <div className="space-y-3">
-                    {cat.items.map((item) => (
-                     
-<div
-  key={item.name}
-  className="flex items-start gap-3 p-3.5 rounded-xl bg-surface/70 border border-border/80 hover:bg-surface hover:border-accent-border transition-all duration-200 group"
->
-  {/* Skill Icon */}
-  <div className="w-8 h-8 rounded-lg bg-white border border-border flex items-center justify-center shadow-2xs group-hover:border-accent-border transition-colors flex-shrink-0">
-    {getItemIcon(item.name)}
-  </div>
+                 
+{/* Skills List in Category */}
+<div className="space-y-3">
+  {cat.items.map((item) => (
+    <div
+      key={item.name}
+      className="flex items-start gap-3 p-3.5 rounded-xl bg-surface/70 border border-border/80 hover:bg-surface hover:border-accent-border transition-all duration-200 group"
+    >
+      {/* Skill Icon */}
+      <div className="w-8 h-8 rounded-lg bg-white border border-border flex items-center justify-center shadow-2xs group-hover:border-accent-border transition-colors flex-shrink-0">
+        {getItemIcon(item.name)}
+      </div>
 
-  {/* Skill Name and Badge */}
-  <div className="flex-1 min-w-0">
-    <p className="text-sm font-semibold text-ink-900 group-hover:text-accent transition-colors leading-5 whitespace-normal break-words">
-      {item.name}
-    </p>
+      {/* Skill Name and Badge */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-ink-900 group-hover:text-accent transition-colors leading-5 whitespace-normal break-words">
+          {item.name}
+        </p>
 
-    <span className="inline-flex mt-2 max-w-full text-[11px] text-ink-500 font-medium px-2 py-1 rounded-md bg-white border border-border/60 whitespace-normal break-words leading-4">
-      {item.badge}
-    </span>
-  </div>
+        <span className="inline-flex mt-2 max-w-full text-[11px] text-ink-500 font-medium px-2 py-1 rounded-md bg-white border border-border/60 whitespace-normal break-words leading-4">
+          {item.badge}
+        </span>
+      </div>
+    </div>
+  ))}
 </div>
 
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-white border border-border flex items-center justify-center shadow-2xs group-hover:border-accent-border transition-colors flex-shrink-0">
-                            {getItemIcon(item.name)}
-                          </div>
-                          <span className="text-xs sm:text-sm font-semibold text-ink-900 group-hover:text-accent transition-colors truncate">
-                            {item.name}
-                          </span>
-                        </div>
-
-                        <span className="text-[11px] text-ink-500 font-medium px-2 py-0.5 rounded-md bg-white border border-border/60 flex-shrink-0">
-                          {item.badge}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
 
                 {/* Footer Note */}
                 <div className="mt-6 pt-4 border-t border-border/80 flex items-center justify-between text-[11px] text-ink-500">
