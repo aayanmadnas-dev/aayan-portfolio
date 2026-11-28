@@ -76,8 +76,7 @@ export default function App() {
         <Certificates />
         <GitHubActivity />
 
-        {/* Safe anchor placeholders for subsequent phases */}
-        <PlaceholderSection id="journey"   label="Journey"   background="canvas"  />
+      
 
         {/* Phase 7: Completed Contact Section & Resume Download */}
         <Contact />
